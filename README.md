@@ -1,45 +1,72 @@
 # Hollowhound
 
-A local, browser-based tool that scans a folder you pick, finds every empty file and empty folder inside it, and lets you review and delete them. Nothing is uploaded anywhere, it all runs in your browser against the folder you grant access to.
+A local, browser-based tool that scans the folders you pick, finds every empty file and hollow folder inside them, and lets you review and delete them. Nothing is uploaded anywhere. It all runs in your browser against the folders you grant.
 
 ## Files
 
-- `index.html` - landing page, links to the scanner
-- `scanner.html` - the actual tool (picker, scan, review list, delete)
-- `logo.png` - app icon
+- `index.html` — landing page, links to the scanner
+- `scanner.html` — the tool (folder list, scan, review, export, delete)
+- `logo.png` — app icon
 
-## Why it can't just scan your whole device at once
+## How to use it
 
-This is a browser limitation, not a missing feature. Due to the huge minefield of security restrictions, the scanner uses the File System Access API (`showDirectoryPicker`), and by design that API only ever grants access to **one folder tree, chosen manually, per session**. There is no API call that means "give me the device root" or "give me every user folder." Browsers deliberately block that, because a webpage silently getting read/write access to an entire filesystem is a massive security hole. Every browser that implements this API works the same way.
+1. Open `scanner.html` and press **Add folder**. Pick one folder.
+2. Press **Add folder** again for each other folder you want in the same sweep. Up to 12.
+3. Press **Scan**. One pass covers every ticked folder. The result list shows the path of each item and, when you sweep more than one folder, its root.
+4. Review the list. Use the filter, open the CSV export, tick only what you are sure about.
+5. Press **Delete selected** or **Wipe all safe**, read the warning, confirm.
 
-Practical result:
+The folder list is saved in this browser (IndexedDB). On a later visit the names are still there. The browser may ask for permission again with one **Reconnect** click per folder. The folder contents are never copied or uploaded.
 
-- You have to pick a folder yourself each time.
-- If you want to sweep both your DCIM folder AND Downloads, that's two separate picks and two separate scans, the tool can't hold access to two unrelated trees at once.
-- On some mobile setups (including wrapped APKs like Median) folder access can be even more restricted than desktop Chrome/Edge, since the OS layer adds its own permission boundary on top of the browser's. I can't access my downloads folder for example. 
+## Why it cannot scan the whole device at once
 
-So the "inconvenience" is really the tradeoff for the tool not needing (desktop) installation, accounts, or any special permissions beyond what you explicitly hand it folder by folder.
+This is a browser security rule, not a missing feature. The tool uses the File System Access API (`showDirectoryPicker`). That API gives one folder tree per pick, chosen by you, with an explicit permission step. There is no call for "the device root" or "every user folder". Every browser that implements the API works this way, and no web page can change it.
+
+So:
+
+- You pick each folder yourself, once per folder.
+- **Downloads and DCIM are two picks.** Both can be in the same sweep and both are remembered. This is the closest the API allows to "scan everything".
+- On Android, the system document picker adds its own boundary. Some folders (for example a protected `Download` tree in a wrapped app) cannot be reached at all.
+- The page must be on `https` or `localhost`. GitHub Pages provides `https`.
+
+## What it does
+
+- **Multi-folder sweep** — scan several saved folders in one run, with one combined result list.
+- **Saved folders** — handles are kept in IndexedDB, not in the cloud. Re-grant with one click after a restart.
+- **Two-pass scan** — index, then walk, so the percentage is real. **Fast mode** skips the index pass on very large trees.
+- **Cancel** — the Stop button keeps the partial list. Nothing is deleted.
+- **Review tools** — filter by name or path, chunked lists that stay fast with tens of thousands of hits, and a CSV export you can open before you delete anything.
+- **Empty folders** are split into *already empty* and *becomes empty* (it only holds empty files, so it empties after cleanup).
+- **Protected placeholders** — `.gitkeep`, `.keep`, `.nomedia`, `.nojekyll`, `.localized`, `__init__.py`, `py.typed`, `.env*`, `.git`/`node_modules`/`.svn`/`.hg` trees and more. They are excluded from *Wipe all* and unchecked by default.
+- **Your own protect list** — add names (or `*.ext` patterns) that must never be offered as safe.
+- **Delete check** — folders are removed with a plain (non-recursive) delete. If anything is still inside at that moment, the filesystem refuses and the tool marks the folder as kept. Before a file is removed it is read again; if it now has content, it is kept and marked.
 
 ## ⚠️ Use this carefully
 
-This tool permanently deletes files and folders. There is no recycle bin, no undo, no trash folder it moves things to first. `removeEntry` in the File System Access API is a hard delete.
+This tool permanently deletes files and folders. There is no recycle bin, no undo, no trash folder. `removeEntry` in the File System Access API is a hard delete.
 
-Before you hit **Wipe all** or **Delete selected**:
+- A folder is removed only if it is empty at that moment. If a file, a placeholder, or an unchecked item is still inside, the folder stays and gets a tag. Nothing inside a folder is erased for you.
+- The protected list knows common conventions only. It cannot know what *your* project or app relies on. Use the extra protect field for anything custom.
+- An empty file that looks like junk today may be a sentinel, lock flag, build marker, or a file a script checks for later. When in doubt, leave it unticked.
+- Deleting empty files can make their parent folder empty. **Re-scan** before the next pass.
+- The file check compares size, not content. It stops the obvious stale-list accident; it is not a backup. A file that keeps the same size but changes content is still removed if you ask for it.
+- **Wipe all** works on the whole safe list and ignores your ticks. The confirm box says how many unticked items it will include.
 
-- **Skim the list yourself.** The "protected placeholders" logic (`.gitkeep`, `.nomedia`, `__init__.py`, `.env*`, `.git`/`node_modules` trees, etc.) only knows about common, well-known conventions. It has no idea what *your* specific projects or any apps rely on. If you've got something that uses an empty file as a sentinel, a lock flag, a build marker, or anything with a name that isn't on that protected list, this tool will not recognize it and will offer it up for deletion just like true junk.
-- **You might not remember every placeholder from memory**, and that's exactly the risk here: an empty file that looks like leftover junk today might be something a script, build tool, data backups, or app checks for later. When in doubt, leave it unchecked rather than assume it's safe.
-- **Re-scan after deleting** before doing anything else, since deleting files can turn previously non-empty folders into empty ones on the next pass.
+## Browser support
 
-##  ‼️ Common-sense "don't delete this" notes 
+| Browser | Folder access |
+| --- | --- |
+| Chrome / Edge on desktop | Yes, 86+ (read-write mode 105+) |
+| Chrome on Android | Yes, 132+ |
+| Chromium apps / WebView | Only if the app ships API 132+ **and** forwards the directory-picker callback. Many Android wrappers do not, so the picker can fail even on a new engine |
+| Samsung Internet | Yes, 29+ |
+| Firefox, Safari, iOS | No picker. They implement only the private OPFS part. |
 
-- Anything inside `.git`, `node_modules`, `.svn`, `.hg` - the tool already skips these trees, don't try to force them in.
-- Empty files that are actually feature flags or markers for an app/build system (not just the common ones the tool already protects).
-- Empty folders that a program expects to exist even when unused (some apps break if a required-but-empty folder disappears, since the folder itself is the thing being checked for, not its contents).
-- Anything you didn't create and don't recognize the purpose of. Empty is not the same as pointless.
+The persistent "allow on every visit" permission helps on desktop Chrome 122+. On Android the permission prompt can return after a restart, so keep the folder list and use Reconnect.
 
-## What it actually does well
+## Common-sense "don't delete this" notes
 
-- Two-pass scan (count, then walk) so the progress bar shows a real percentage, not a fake animation.
-- Recurses through folders, flags empty files, and flags folders that end up empty once their contents are accounted for.
-- Separates results into empty files, empty folders, and protected placeholders, with protected items excluded from "Wipe all" and unchecked by default.
-- Everything stays local. No network calls, no analytics, no data leaving the device.
+- Anything inside `.git`, `node_modules`, `.svn`, `.hg` — the tool already skips these trees.
+- Empty files that are feature flags, markers, or config for an app or build system.
+- Empty folders a program expects to exist even when unused. Some apps break when a required-but-empty folder disappears, because they check for the folder itself.
+- Anything you did not create and do not recognise. Empty is not the same as pointless.

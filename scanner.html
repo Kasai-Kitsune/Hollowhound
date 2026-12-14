@@ -8,10 +8,9 @@
   :root{
     --cyan:#4fe9e9; --cyan-h:#8bfff2;
     --mag:#ff3db4;  --mag-h:#ff86d3;
-    --danger:#ff3b6b; --ok:#22e0a1;
+    --danger:#ff3b6b; --ok:#22e0a1; --warn:#ffd166;
     --ink:#eafcff; --muted:#9fb6cf;
     --glass-tint:rgba(20,32,54,0.32);
-    --glass-tint-lite:rgba(20,32,54,0.20);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -57,7 +56,6 @@
     background:linear-gradient(135deg,var(--cyan) 0%,rgba(255,255,255,.85) 48%,var(--mag) 100%);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7}
-  .glass.lite .tint{background:var(--glass-tint-lite)}
   .shadow{box-shadow:0 24px 60px -22px rgba(0,0,0,.7),0 0 46px -16px rgba(79,233,233,.28),0 0 60px -20px rgba(255,61,180,.24)}
 
   /* ---------- HEADER ---------- */
@@ -74,13 +72,14 @@
   .panel{padding:24px;margin-bottom:20px}
 
   /* ---------- BUTTONS ---------- */
-  .btn{position:relative;cursor:pointer;border:none;font-size:15px;font-weight:750;letter-spacing:.3px;
+  .btn{position:relative;cursor:pointer;border:none;font-family:inherit;font-size:15px;font-weight:750;letter-spacing:.3px;
     color:#04121f;padding:14px 26px;border-radius:14px;overflow:hidden;
     background:linear-gradient(100deg,var(--cyan),var(--mag));
     box-shadow:0 8px 24px -6px rgba(79,233,233,.45),0 8px 24px -6px rgba(255,61,180,.4),inset 0 1px 0 rgba(255,255,255,.55);
     transition:transform .14s ease,box-shadow .24s ease,opacity .2s}
   .btn:hover{transform:translateY(-2px)}
   .btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;background:rgba(255,255,255,.08);color:var(--muted)}
+  .btn:focus-visible,a.back:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
   .btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid rgba(190,230,255,.25);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(6px)}
   .btn.ghost:hover{border-color:rgba(79,233,233,.55);color:var(--cyan-h)}
@@ -89,13 +88,36 @@
   .btn.sm{padding:10px 18px;font-size:13px}
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 
-  .opts{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px}
+  .opts{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px}
   .opt{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
   .opt input{width:18px;height:18px;accent-color:var(--mag)}
-  .status{margin-top:16px;font-size:13.5px;color:var(--muted);min-height:20px}
+  .field{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+  .field input[type=text]{background:rgba(255,255,255,.05);border:1px solid rgba(190,230,255,.2);
+    color:var(--ink);border-radius:10px;padding:9px 13px;font-size:13px;min-width:230px;font-family:inherit}
+  .field input[type=text]::placeholder,.toolrow input::placeholder{color:rgba(159,182,207,.6)}
+  .field input[type=text]:focus,.toolrow input:focus{outline:none;border-color:rgba(79,233,233,.6);
+    box-shadow:0 0 0 3px rgba(79,233,233,.13)}
+  .status{margin-top:16px;font-size:13.5px;color:var(--muted);min-height:20px;line-height:1.5}
   .status .path{color:var(--cyan);word-break:break-all;font-weight:600}
-  .fine{font-size:12px;color:var(--muted);line-height:1.55;margin-top:12px}
+  .fine{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px}
   code{background:rgba(255,255,255,.09);padding:1px 7px;border-radius:6px;font-size:12px;color:var(--cyan-h)}
+
+  /* ---------- SAVED FOLDERS ---------- */
+  .roots{margin-top:18px}
+  .roots h2{font-size:11.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  ul.rootlist{list-style:none;display:flex;flex-direction:column;gap:8px}
+  li.root{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;flex-wrap:wrap;
+    background:rgba(255,255,255,.04);border:1px solid rgba(190,230,255,.16);font-size:13.5px}
+  li.root:hover{border-color:rgba(190,230,255,.3)}
+  li.root input[type=checkbox]{width:17px;height:17px;accent-color:var(--mag);flex-shrink:0}
+  li.root .rname{font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  li.root .rstat{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  li.root .rstat.granted{color:var(--ok)}
+  li.root .rstat.prompt{color:var(--warn)}
+  li.root .rstat.denied{color:var(--danger)}
+  li.root .grow{flex:1}
+  li.root .btn{padding:7px 13px;font-size:12px}
+  .hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.55}
 
   /* ---------- LIVE SCAN PROGRESS ---------- */
   .progress-wrap{display:none;margin-top:18px}
@@ -105,29 +127,25 @@
     border-top-color:var(--cyan);border-right-color:var(--mag);border-radius:50%;
     animation:sp .7s linear infinite;flex-shrink:0;
     filter:drop-shadow(0 0 6px rgba(79,233,233,.6))}
-  .prog-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.3px}
-  /* live percentage readout (only meaningful during the scanning pass) */
+  .prog-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.3px;min-width:0}
   .prog-pct{margin-left:auto;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;
     min-width:46px;text-align:right;letter-spacing:.3px;
     background:linear-gradient(100deg,var(--cyan-h),var(--mag-h));
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 0 8px rgba(79,233,233,.35))}
-  /* glass track hosts BOTH an indeterminate comet (indexing) and a real fill (scanning) */
+  #stopBtn{padding:8px 15px;font-size:12.5px}
   .prog-track{position:relative;height:10px;border-radius:999px;overflow:hidden;
     background:rgba(255,255,255,.06);border:1px solid rgba(190,230,255,.18);
     box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
-  /* indeterminate comet — shown only while indexing (total unknown) */
   .prog-track .comet{position:absolute;top:0;bottom:0;width:38%;border-radius:999px;opacity:0;
     transition:opacity .3s ease;
     background:linear-gradient(90deg,transparent,var(--cyan),#fff,var(--mag),transparent);
     box-shadow:0 0 14px rgba(79,233,233,.7),0 0 20px rgba(255,61,180,.5);
     animation:comet 1.35s cubic-bezier(.65,0,.35,1) infinite}
-  /* determinate fill — real processed/total, shown while scanning */
   .prog-track .fill{position:absolute;top:0;bottom:0;left:0;width:0%;border-radius:999px;opacity:0;
     background:linear-gradient(90deg,var(--cyan),var(--mag));
     box-shadow:0 0 12px rgba(79,233,233,.6),0 0 18px rgba(255,61,180,.45);
     transition:width .28s cubic-bezier(.4,0,.2,1),opacity .3s ease}
-  /* travelling sheen so the honest bar still feels alive as it fills */
   .prog-track .fill::after{content:"";position:absolute;inset:0;border-radius:999px;
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
     background-size:44% 100%;background-repeat:no-repeat;
@@ -136,7 +154,6 @@
   .prog-track.scanning .fill{opacity:1}
   @keyframes comet{0%{left:-40%}100%{left:100%}}
   @keyframes shimmer{0%{background-position:-44% 0}100%{background-position:144% 0}}
-  /* live counters */
   .prog-stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
   .pstat{display:flex;flex-direction:column;gap:2px}
   .pstat .pv{font-size:22px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
@@ -160,11 +177,17 @@
   .stat.prot .n{color:var(--mag)}
   .stat.sel .n{color:var(--ok)}
 
-  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .toolrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .toolrow input[type=text]{flex:1;min-width:180px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(190,230,255,.2);color:var(--ink);border-radius:11px;padding:10px 14px;
+    font-size:13.5px;font-family:inherit}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding-bottom:14px;
+    border-bottom:1px solid rgba(190,230,255,.12)}
   .toolbar .spacer{flex:1}
+  .scanmeta{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5}
 
   section.group{margin-bottom:18px}
-  .group h2{font-size:15.5px;margin-bottom:11px;display:flex;align-items:center;gap:9px}
+  .group h2{font-size:15.5px;margin-bottom:11px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .group h2 .badge{font-size:11px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--muted);font-weight:600}
   .warnbox{font-size:12.5px;color:#ffdcec;background:rgba(255,61,180,.12);
     border:1px solid rgba(255,61,180,.4);border-radius:13px;padding:12px 15px;margin-bottom:11px;line-height:1.55}
@@ -179,10 +202,13 @@
   li.item .ico{font-size:18px;flex-shrink:0}
   li.item .meta{min-width:0;flex:1}
   li.item .name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  li.item .sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  li.item .sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
   li.item .tag{font-size:10.5px;padding:3px 9px;border-radius:999px;background:rgba(255,61,180,.2);color:var(--mag-h);flex-shrink:0;border:1px solid rgba(255,61,180,.35)}
+  li.item .tag.empty{background:rgba(79,233,233,.14);color:var(--cyan-h);border-color:rgba(79,233,233,.35)}
+  li.item .tag.warn{background:rgba(255,209,102,.16);color:var(--warn);border-color:rgba(255,209,102,.4)}
   li.item.gone{opacity:.32;text-decoration:line-through}
-  .empty-msg{text-align:center;color:var(--muted);padding:28px;font-size:14px}
+  .empty-msg{text-align:center;color:var(--muted);padding:28px;font-size:14px;list-style:none}
+  .moreWrap{display:flex;justify-content:center;margin:8px 0 2px}
   #results{display:none}
   .hidden{display:none!important}
 
@@ -191,14 +217,22 @@
     display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
   .overlay.show{display:flex;animation:fade .2s ease}
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  .modal{width:min(92vw,430px);padding:30px;text-align:center}
+  .modal{width:min(92vw,460px);padding:30px;text-align:center}
   .modal .warn-ico{font-size:40px;filter:drop-shadow(0 0 16px var(--danger));margin-bottom:10px}
   .modal h3{font-size:21px;margin-bottom:11px}
   .modal p{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:24px}
   .modal .row{justify-content:center}
-  .spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--cyan);
-    border-radius:50%;display:inline-block;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:7px}
   @keyframes sp{to{transform:rotate(360deg)}}
+
+  @media (max-width:520px){
+    body{padding:14px}
+    .panel{padding:18px}
+    .brand h1{font-size:22px}
+    .brand img{width:40px;height:40px}
+    .field input[type=text]{min-width:0;width:100%}
+    .field{width:100%}
+    .prog-stats{gap:16px}
+  }
 </style>
 </head>
 <body>
@@ -215,22 +249,36 @@
   <div class="glass shadow panel" id="scanPanel">
     <span class="refract"></span><span class="tint"></span><span class="sheen"></span>
     <div class="row">
-      <button class="btn" id="pickBtn">📂 Choose folder &amp; scan</button>
-      <button class="btn ghost sm" id="rescanBtn" disabled>↻ Re-scan</button>
+      <button class="btn" id="addBtn">📂 Add folder</button>
+      <button class="btn ghost" id="scanBtn" disabled>▶ Scan</button>
     </div>
+    <div class="hint" id="addHint">Your browser allows one folder per pick. Add each folder you want to sweep, then scan them in one pass. Hollowhound remembers them for next time.</div>
+
+    <div class="roots hidden" id="rootsBox">
+      <h2>Folders in this sweep</h2>
+      <ul class="rootlist" id="rootsList"></ul>
+    </div>
+
     <div class="opts">
       <label class="opt"><input type="checkbox" id="optWhitespace"> Treat whitespace-only text files as empty</label>
       <label class="opt"><input type="checkbox" id="optFolders" checked> Include empty folders</label>
+      <label class="opt"><input type="checkbox" id="optFast"> Fast mode (skip the % index pass)</label>
     </div>
-    <div class="status" id="status">Pick a folder (tip: choose your storage root to sweep everything). Scans run locally on your device.</div>
+    <div class="opts">
+      <label class="field" for="optProtect">Extra names to protect
+        <input type="text" id="optProtect" placeholder="e.g. .mymarker, keep.me, *.flag" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+    <div class="status" id="status">Pick a folder to start. Scans run locally on your device.</div>
     <div class="fine" id="compat"></div>
 
     <!-- LIVE PROGRESS -->
     <div class="progress-wrap" id="progress">
       <div class="prog-head">
         <div class="prog-spin"></div>
-        <div class="prog-title" id="progTitle">Indexing storage…</div>
+        <div class="prog-title" id="progTitle">Indexing…</div>
         <div class="prog-pct" id="progPct"></div>
+        <button class="btn ghost" id="stopBtn" disabled>Stop</button>
       </div>
       <div class="prog-track indexing" id="progTrack"><div class="comet"></div><div class="fill" id="progFill"></div></div>
       <div class="prog-stats">
@@ -253,6 +301,11 @@
 
     <div class="glass shadow panel">
       <span class="refract"></span><span class="tint"></span><span class="sheen"></span>
+      <div class="scanmeta" id="scanMeta"></div>
+      <div class="toolrow">
+        <input type="text" id="filter" placeholder="Filter by name or path…" aria-label="Filter results" autocomplete="off" spellcheck="false">
+        <button class="btn ghost sm" id="exportBtn" disabled>⤓ Export CSV</button>
+      </div>
       <div class="toolbar">
         <button class="btn ghost sm" id="selAll">Select all safe</button>
         <button class="btn ghost sm" id="selNone">Clear</button>
@@ -264,19 +317,23 @@
       <section class="group" id="grpFiles">
         <h2>📄 Empty files <span class="badge" id="bFiles">0</span></h2>
         <ul class="list" id="listFiles"></ul>
+        <div class="moreWrap"><button class="btn ghost sm hidden" id="moreFiles">Show more</button></div>
       </section>
 
       <section class="group" id="grpFolders">
         <h2>🗂️ Empty folders <span class="badge" id="bFolders">0</span></h2>
         <ul class="list" id="listFolders"></ul>
+        <div class="moreWrap"><button class="btn ghost sm hidden" id="moreFolders">Show more</button></div>
       </section>
 
       <section class="group" id="grpProt">
         <h2>🛡️ Protected placeholders <span class="badge" id="bProt">0</span></h2>
         <div class="warnbox">These files are <strong>intentionally empty</strong> and keep things working
-          (<code>.gitkeep</code>, <code>.nomedia</code>, <code>__init__.py</code>, etc.).
-          They’re <strong>excluded from “Wipe all”</strong> and unchecked by default. Tick one only if you’re sure.</div>
+          (<code>.gitkeep</code>, <code>.nomedia</code>, <code>.nojekyll</code>, <code>__init__.py</code>, etc.).
+          They’re <strong>excluded from “Wipe all”</strong> and unchecked by default. Tick one only if you’re sure.
+          Add your own names in “Extra names to protect”.</div>
         <ul class="list" id="listProt"></ul>
+        <div class="moreWrap"><button class="btn ghost sm hidden" id="moreProt">Show more</button></div>
       </section>
     </div>
   </div>
@@ -306,249 +363,1037 @@
 </svg>
 
 <script>
-/* ---------- protected / placeholder rules ---------- */
+'use strict';
+
+/* ============================================================
+   1. PROTECTED / PLACEHOLDER RULES
+   ============================================================ */
 const PROTECTED_NAMES = new Set([
-  '.gitkeep','.keep','.gitignore','.gitattributes','.gitmodules',
-  '.nomedia','.keepme','.placeholder','py.typed','__init__.py',
-  '.lock','lock','.watchmanconfig','.npmignore','.dockerignore','.htaccess'
+  '.gitkeep', '.keep', '.keepme', '.placeholder', '.gitignore', '.gitattributes',
+  '.gitmodules', '.mailmap', '.nojekyll', '.nomedia', '.localized',
+  '.npmignore', '.dockerignore', '.htaccess', 'py.typed',
+  '__init__.py', '__init__.pyi', 'lock', '.lock', '.watchmanconfig'
 ]);
-const PROTECTED_DIR_PARTS = new Set(['.git','node_modules','.svn','.hg']);
-function inProtectedTree(path){return path.split('/').some(p=>PROTECTED_DIR_PARTS.has(p));}
+const PROTECTED_DIR_PARTS = new Set(['.git', 'node_modules', '.svn', '.hg']);
+const PROTECT_KEY = 'hollowhound.protect';
+const WHITESPACE_LIMIT = 8192;
+
+let customProtect = [];
+
+function escapeRegExp(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function parseProtect(text){
+  return String(text || '').split(/[,\n;]+/).map(t => t.trim().toLowerCase()).filter(Boolean).map(token => {
+    if (token.indexOf('*') === -1) return { raw: token, rx: null };
+    const body = token.split('*').map(escapeRegExp).join('.*');
+    return { raw: token, rx: new RegExp('^' + body + '$') };
+  });
+}
+function isCustomProtected(name){
+  const n = String(name).toLowerCase();
+  return customProtect.some(p => p.rx ? p.rx.test(n) : p.raw === n);
+}
+/* Path is relative to the picked root, so a root literally named
+   ".git" or "node_modules" is still scanned instead of skipped. */
+function isProtectedTree(relPath){
+  return relPath.split('/').some(part => PROTECTED_DIR_PARTS.has(part.toLowerCase()));
+}
 function isProtectedName(name){
-  if(PROTECTED_NAMES.has(name)) return true;
-  if(name.startsWith('.env')) return true;
-  return false;
+  const n = String(name).toLowerCase();
+  return PROTECTED_NAMES.has(n) || n.startsWith('.env') || isCustomProtected(n);
 }
 
-/* ---------- state ---------- */
-let rootHandle=null;
-let emptyFiles=[], emptyFolders=[], protectedFiles=[];
-const idMap=new Map();
+/* ============================================================
+   2. STATE
+   ============================================================ */
+const el = id => document.getElementById(id);
+const tick = () => new Promise(r => setTimeout(r, 0));
+const CANCELLED = { cancelled: true };
+const CHUNK = 200;
+const MAX_ROOTS = 12;
+const KINDS = ['file', 'dir', 'prot'];
 
-/* ---------- live progress counters ---------- */
-let pFolders=0, pFiles=0, pHits=0, lastPaint=0;
-let pTotal=0, pDone=0, pIndexed=0;   // pTotal = entries counted in pass 1; pDone = entries processed in pass 2
-const el=id=>document.getElementById(id);
-const tick=()=>new Promise(r=>setTimeout(r,0)); // yield so the UI can repaint
+const state = {
+  roots: [],
+  records: [],
+  map: new Map(),
+  summary: { files: 0, dirs: 0, prot: 0 },
+  selected: new Set(),
+  deleted: new Set(),
+  blocked: new Set(),
+  failed: new Set(),
+  filtered: { file: [], dir: [], prot: [] },
+  rendered: { file: 0, dir: 0, prot: 0 },
+  filter: '',
+  scanning: false,
+  cancelling: false,
+  busy: false,
+  scanToken: 0,
+  started: 0,
+  elapsed: 0,
+  scanRoots: []
+};
+let recSeq = 0;
+let hideTimer = null;
+
+const P = { folders: 0, files: 0, hits: 0, done: 0, total: 0, indexed: 0, lastPaint: 0 };
+
+/* ============================================================
+   3. SMALL HELPERS
+   ============================================================ */
+function byId(id){ return state.map.get(id); }
+function isAlive(rec){ return rec && !state.deleted.has(rec.id) && !state.blocked.has(rec.id); }
+function plural(n, word){ return n + ' ' + word + (n === 1 ? '' : 's'); }
+function setText(id, text){ el(id).textContent = text; }
+
+/* Folder names can contain HTML characters, so never build status with innerHTML. */
+function setStatus(text){ el('status').textContent = text; }
+function setStatusPath(prefix, name, suffix){
+  const s = el('status');
+  s.textContent = '';
+  s.appendChild(document.createTextNode(prefix));
+  const span = document.createElement('span');
+  span.className = 'path';
+  span.textContent = name;
+  s.appendChild(span);
+  if (suffix) s.appendChild(document.createTextNode(suffix));
+}
+function setCurrent(path){ el('pCurrent').textContent = path; }
+
+/* ============================================================
+   4. SAVED FOLDERS (IndexedDB)
+   ============================================================ */
+let dbPromise = null;
+function db(){
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)){ reject(new Error('no-indexeddb')); return; }
+    const req = indexedDB.open('hollowhound', 1);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains('roots')) d.createObjectStore('roots', { keyPath: 'id' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('idb-failed'));
+    req.onblocked = () => reject(new Error('idb-blocked'));
+  }).catch(e => { console.warn('Saved folders unavailable:', e); return null; });
+  return dbPromise;
+}
+async function dbList(){
+  const d = await db();
+  if (!d) return [];
+  return new Promise(resolve => {
+    try{
+      const q = d.transaction('roots', 'readonly').objectStore('roots').getAll();
+      q.onsuccess = () => resolve(q.result || []);
+      q.onerror = () => resolve([]);
+    }catch(e){ resolve([]); }
+  });
+}
+async function dbPut(row){
+  const d = await db();
+  if (!d) return;
+  try{ d.transaction('roots', 'readwrite').objectStore('roots').put(row); }
+  catch(e){ console.warn('Could not save the folder handle:', e); }
+}
+async function dbDel(id){
+  const d = await db();
+  if (!d) return;
+  try{ d.transaction('roots', 'readwrite').objectStore('roots').delete(id); }
+  catch(e){ console.warn('Could not forget the folder handle:', e); }
+}
+
+async function permState(handle){
+  try{
+    if (!handle || typeof handle.queryPermission !== 'function') return 'granted';
+    return await handle.queryPermission({ mode: 'readwrite' });
+  }catch(e){ return 'prompt'; }
+}
+async function requestPerm(handle){
+  let p = await permState(handle);
+  if (p === 'granted') return p;
+  try{
+    if (typeof handle.requestPermission === 'function'){
+      p = await handle.requestPermission({ mode: 'readwrite' });
+    }
+  }catch(e){ p = 'denied'; }
+  return p;
+}
+
+async function loadRoots(){
+  const rows = await dbList();
+  rows.sort((a, b) => (a.added || 0) - (b.added || 0));
+  for (const row of rows){
+    if (!row || !row.handle || typeof row.handle.values !== 'function') continue;
+    if (state.roots.length >= MAX_ROOTS) break;
+    state.roots.push({
+      id: row.id,
+      name: row.name || row.handle.name || 'folder',
+      handle: row.handle,
+      include: true,
+      status: 'prompt'
+    });
+  }
+  for (const r of state.roots) r.status = await permState(r.handle);
+}
+
+/* ============================================================
+   5. FOLDER LIST UI
+   ============================================================ */
+const STATUS_LABEL = {
+  granted: ['✓', 'Access ready'],
+  prompt:  ['!', 'Access needed'],
+  denied:  ['×', 'Access denied']
+};
+
+function renderRoots(){
+  const box = el('rootsBox'), list = el('rootsList');
+  list.textContent = '';
+  if (!state.roots.length){ box.classList.add('hidden'); updateScanBtn(); return; }
+  box.classList.remove('hidden');
+
+  for (const r of state.roots){
+    const li = document.createElement('li');
+    li.className = 'root';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = r.include !== false;
+    cb.setAttribute('aria-label', 'Include ' + r.name + ' in the sweep');
+    cb.addEventListener('change', () => { r.include = cb.checked; updateScanBtn(); });
+
+    const name = document.createElement('span');
+    name.className = 'rname';
+    name.textContent = '📁 ' + r.name;
+    name.title = r.name;
+
+    const grow = document.createElement('span');
+    grow.className = 'grow';
+
+    const meta = STATUS_LABEL[r.status] || STATUS_LABEL.prompt;
+    const stat = document.createElement('span');
+    stat.className = 'rstat ' + r.status;
+    stat.textContent = meta[0] + ' ' + meta[1];
+
+    li.appendChild(cb);
+    li.appendChild(name);
+    li.appendChild(grow);
+    li.appendChild(stat);
+
+    if (r.status !== 'granted'){
+      const reconnect = document.createElement('button');
+      reconnect.className = 'btn ghost';
+      reconnect.textContent = 'Reconnect';
+      reconnect.addEventListener('click', async () => {
+        reconnect.disabled = true;
+        const p = await requestPerm(r.handle);
+        r.status = p;
+        renderRoots();
+        if (p === 'granted') setStatus('Access granted to "' + r.name + '".');
+        else setStatus('⚠️ Access was not granted for "' + r.name + '".');
+      });
+      li.appendChild(reconnect);
+    }
+
+    const forget = document.createElement('button');
+    forget.className = 'btn ghost';
+    forget.textContent = '✕';
+    forget.title = 'Remove this folder from the list';
+    forget.setAttribute('aria-label', 'Remove ' + r.name + ' from the list');
+    forget.addEventListener('click', async () => {
+      state.roots = state.roots.filter(x => x.id !== r.id);
+      await dbDel(r.id);
+      renderRoots();
+      setStatus('Removed "' + r.name + '" from the list. The folder itself is untouched.');
+    });
+    li.appendChild(forget);
+
+    list.appendChild(li);
+  }
+  updateScanBtn();
+}
+function updateScanBtn(){
+  const n = state.roots.filter(r => r.include !== false).length;
+  const btn = el('scanBtn');
+  btn.textContent = n ? '▶ Scan ' + plural(n, 'folder') : '▶ Scan';
+  btn.disabled = n === 0 || state.scanning || state.busy;
+  el('addBtn').disabled = typeof window.showDirectoryPicker !== 'function' ||
+    state.scanning || state.busy || state.roots.length >= MAX_ROOTS;
+  el('scanBtn').title = n ? 'Scan the ticked folders' : 'Add a folder first';
+}
+
+async function addFolder(){
+  if (state.scanning || state.busy) return;
+  if (typeof window.showDirectoryPicker !== 'function'){
+    setStatus('⚠️ This browser cannot open folders. Use Chrome, Edge, or another Chromium browser.');
+    return;
+  }
+  if (state.roots.length >= MAX_ROOTS){
+    setStatus('⚠️ You reached the limit of ' + MAX_ROOTS + ' folders. Remove one first.');
+    return;
+  }
+  let handle;
+  try{
+    handle = await window.showDirectoryPicker({ id: 'hollowhound', mode: 'readwrite' });
+  }catch(e){
+    if (e && e.name === 'AbortError') return;
+    const why = e && e.name === 'SecurityError'
+      ? 'this page must be open in its own tab, over https or localhost'
+      : (e && e.message) || String(e);
+    setStatus('⚠️ The folder picker did not open: ' + why + '.');
+    return;
+  }
+  if (!handle) return;
+
+  for (const r of state.roots){
+    try{
+      if (await r.handle.isSameEntry(handle)){
+        r.include = true;
+        renderRoots();
+        setStatus('"' + r.name + '" is already in the sweep.');
+        return;
+      }
+    }catch(e){ /* older builds have no isSameEntry */ }
+  }
+
+  let status = await permState(handle);
+  if (status !== 'granted') status = await requestPerm(handle);
+
+  const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const root = { id, name: handle.name || 'folder', handle, include: true, status };
+  state.roots.push(root);
+  dbPut({ id, name: root.name, handle, added: Date.now() });
+  renderRoots();
+  setStatus('Added "' + root.name + '". Add more folders, or press Scan.');
+}
+
+/* ============================================================
+   6. PROGRESS
+   ============================================================ */
 function paintProgress(force){
-  const now=performance.now();
-  if(!force && now-lastPaint<60) return; // throttle to ~16fps
-  lastPaint=now;
-  el('pFolders').textContent=pFolders.toLocaleString();
-  el('pFiles').textContent=pFiles.toLocaleString();
-  el('pHits').textContent=pHits.toLocaleString();
-  if(pTotal>0){                          // real, honest percentage
-    const pct=Math.min(100,Math.round((pDone/pTotal)*100));
-    el('progFill').style.width=pct+'%';
-    el('progPct').textContent=pct+'%';
+  const now = performance.now();
+  if (!force && now - P.lastPaint < 70) return;
+  P.lastPaint = now;
+  setText('pFolders', P.folders.toLocaleString());
+  setText('pFiles', P.files.toLocaleString());
+  setText('pHits', P.hits.toLocaleString());
+  if (P.total > 0){
+    const pct = Math.min(100, Math.round((P.done / P.total) * 100));
+    el('progFill').style.width = pct + '%';
+    setText('progPct', pct + '%');
   }
 }
-function setCurrent(path){el('pCurrent').textContent=path;}
-
-/* ---------- compat ---------- */
-const compatEl=el('compat');
-if(!('showDirectoryPicker' in window)){
-  compatEl.innerHTML='⚠️ This browser can’t access folders (File System Access API missing). Use the Median APK, Chrome/Edge on Android, or desktop Chromium.';
+function resetProgress(){
+  if (hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+  P.folders = P.files = P.hits = P.done = P.total = P.indexed = 0;
+  P.lastPaint = 0;
+  el('progFill').style.width = '0%';
+  setText('progPct', '');
+  setText('pFolders', '0'); setText('pFiles', '0'); setText('pHits', '0');
+  setCurrent('…');
+  el('progTrack').className = 'prog-track indexing';
+  el('progress').classList.add('show');
+  el('stopBtn').disabled = false;
+}
+function finishProgress(finalPct){
+  if (finalPct !== undefined){
+    el('progFill').style.width = finalPct + '%';
+    setText('progPct', finalPct + '%');
+  }
+  el('stopBtn').disabled = true;
+  if (hideTimer) clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => { el('progress').classList.remove('show'); hideTimer = null; }, 500);
 }
 
-/* ---------- scanning ---------- */
-async function isWhitespaceOnly(fileHandle){
-  try{const f=await fileHandle.getFile();if(f.size>4096)return false;const t=await f.text();return t.trim().length===0&&t.length>0;}catch(e){return false;}
+/* ============================================================
+   7. SCANNING
+   ============================================================ */
+async function* listEntries(dir){
+  if (typeof dir.values === 'function'){ yield* dir.values(); return; }
+  if (typeof dir.entries === 'function'){
+    for await (const pair of dir.entries()) yield pair[1];
+    return;
+  }
+  if (typeof dir[Symbol.asyncIterator] === 'function'){ yield* dir; return; }
+  throw new Error('This browser cannot list the folder.');
 }
-/* PASS 1 — count entries only (no getFile), so we know the real total for a true % */
-async function countPass(dirHandle,path){
-  let n=0;
-  for await (const entry of dirHandle.values()){
-    n++; pIndexed++;
-    if((pIndexed & 63)===0){
-      el('progTitle').textContent='Indexing… '+pIndexed.toLocaleString()+' items';
-      setCurrent(path); await tick();
+
+async function isWhitespaceOnly(file){
+  try{
+    const text = await file.text();
+    return text.length > 0 && text.trim().length === 0;
+  }catch(e){ return false; }
+}
+
+function checkAbort(token){
+  if (state.cancelling || token !== state.scanToken) throw CANCELLED;
+}
+
+/* PASS 1: count entries only. No getFile(), so it is cheap. */
+async function indexPass(dir, rel, token){
+  let n = 0, since = 0;
+  for await (const entry of listEntries(dir)){
+    checkAbort(token);
+    n++; P.indexed++; since++;
+    const childRel = rel ? rel + '/' + entry.name : entry.name;
+    if (entry.kind === 'directory' && !isProtectedTree(childRel)){
+      n += await indexPass(entry, childRel, token);
     }
-    if(entry.kind==='directory'){
-      const childPath=path?path+'/'+entry.name:entry.name;
-      if(inProtectedTree(childPath)) continue;   // don't descend — mirrors walk()
-      n+=await countPass(entry,childPath);
+    if ((since & 127) === 0){
+      el('progTitle').textContent = 'Indexing… ' + P.indexed.toLocaleString() + ' items';
+      setCurrent(childRel);
+      await tick();
     }
   }
   return n;
 }
 
-/* PASS 2 — the real scan; pDone advances one per processed entry so the bar tracks pDone/pTotal */
-async function walk(dirHandle,path){
-  let fileCountInSubtree=0;
-  const optWs=el('optWhitespace').checked;
-  pFolders++;
-  setCurrent(path);
+/* PASS 2: the real sweep.
+   Returns {content, entries}:
+   content = files that keep the folder alive (non-empty, unreadable, or protected)
+   entries = every entry seen (used to tell "already empty" from "becomes empty"). */
+async function scanDir(dir, rel, root, depth, token, opts){
+  let content = 0, entries = 0, since = 0;
+  P.folders++;
+  setCurrent(root.name + (rel ? '/' + rel : '') + '/');
   paintProgress();
-  await tick(); // yield so the UI can repaint during big scans
-  for await (const entry of dirHandle.values()){
-    pDone++;
-    const childPath=path?path+'/'+entry.name:entry.name;
-    if(entry.kind==='file'){
-      pFiles++;
-      if((pFiles & 15)===0){setCurrent(childPath);paintProgress();}
-      let sizeZero=false,file=null;
-      try{file=await entry.getFile();sizeZero=file.size===0;}catch(e){fileCountInSubtree++;continue;} // unreadable: treat as content so its folder is never called empty
-      let treatEmpty=sizeZero;
-      if(!treatEmpty&&optWs)treatEmpty=await isWhitespaceOnly(entry);
-      if(treatEmpty){
-        pHits++;
-        const rec={name:entry.name,path:childPath,parent:dirHandle,handle:entry,kind:'file'};
-        if(isProtectedName(entry.name)||inProtectedTree(childPath)){
-          protectedFiles.push(rec);
-          fileCountInSubtree++; // protected placeholder counts as content, so its folder is not "empty"
-        }else emptyFiles.push(rec);
-      }else{fileCountInSubtree++;}
-    }else if(entry.kind==='directory'){
-      if(inProtectedTree(childPath)){fileCountInSubtree++;paintProgress();continue;}
-      const sub=await walk(entry,childPath);
-      fileCountInSubtree+=sub;
-      if(sub===0&&el('optFolders').checked){
-        pHits++;
-        emptyFolders.push({name:entry.name,path:childPath,parent:dirHandle,handle:entry,kind:'dir',depth:childPath.split('/').length});
+  await tick();
+
+  try{
+    for await (const entry of listEntries(dir)){
+      checkAbort(token);
+      entries++; since++; P.done++;
+      const childRel = rel ? rel + '/' + entry.name : entry.name;
+
+      if (entry.kind === 'directory'){
+        if (isProtectedTree(childRel)){ content++; continue; }
+        const sub = await scanDir(entry, childRel, root, depth + 1, token, opts);
+        content += sub.content;
+        if (sub.content === 0 && opts.wantFolders){
+          P.hits++;
+          pushRecord({
+            kind: 'dir',
+            name: entry.name,
+            rel: childRel,
+            rootId: root.id,
+            rootName: root.name,
+            parent: dir,
+            handle: entry,
+            depth: depth + 1,
+            becomesEmpty: sub.entries > 0
+          });
+        }
+      } else {
+        P.files++;
+        let file;
+        try{ file = await entry.getFile(); }
+        catch(e){ content++; continue; }   /* unreadable counts as content, so nothing above it is called empty */
+        let isEmpty = file.size === 0;
+        if (!isEmpty && opts.ws && file.size <= WHITESPACE_LIMIT){
+          isEmpty = await isWhitespaceOnly(file);
+        }
+        if (!isEmpty){ content++; continue; }
+
+        P.hits++;
+        const prot = isProtectedName(entry.name) || isProtectedTree(childRel);
+        if (prot) content++;               /* a placeholder keeps its folder alive */
+        pushRecord({
+          kind: 'file',
+          name: entry.name,
+          rel: childRel,
+          rootId: root.id,
+          rootName: root.name,
+          parent: dir,
+          handle: entry,
+          depth: depth + 1,
+          protected: prot,
+          ws: file.size > 0            /* empty only because it is whitespace */
+        });
       }
+
+      if ((since & 31) === 0){ setCurrent(childRel); paintProgress(); await tick(); }
     }
+  }catch(e){
+    if (e === CANCELLED) throw e;
+    console.warn('Could not read a folder:', rel, e);
+    content++;                           /* never mark a folder empty when listing failed */
   }
   paintProgress();
-  return fileCountInSubtree;
+  return { content, entries };
 }
+
+function pushRecord(rec){
+  rec.id = 'x' + (recSeq++);
+  state.records.push(rec);
+  state.map.set(rec.id, rec);
+}
+
 async function startScan(){
-  emptyFiles=[];emptyFolders=[];protectedFiles=[];idMap.clear();
-  pFolders=0;pFiles=0;pHits=0;pTotal=0;pDone=0;pIndexed=0;
-  const status=el('status');
-  const track=el('progTrack');
-  el('results').style.display='none';
-  el('progress').classList.add('show');
-  // reset the bar visuals every run
-  el('progFill').style.width='0%';
-  el('progPct').textContent='';
-  el('pFolders').textContent='0';el('pFiles').textContent='0';el('pHits').textContent='0';
+  if (state.scanning || state.busy) return;
 
-  // ---------- PASS 1: INDEX (indeterminate comet, total unknown) ----------
-  track.classList.add('indexing');
-  track.classList.remove('scanning');
-  el('progTitle').textContent='Indexing storage…';
-  status.innerHTML='Indexing <span class="path">'+rootHandle.name+'</span> …';
-  try{ pTotal=await countPass(rootHandle,rootHandle.name); }
-  catch(e){ status.textContent='⚠️ Index error: '+e.message; el('progress').classList.remove('show'); return; }
-  el('progTitle').textContent='Indexed '+pTotal.toLocaleString()+' items';
+  const roots = state.roots.filter(r => r.include !== false);
+  if (!roots.length){
+    setStatus('Add at least one folder first.');
+    return;
+  }
 
-  // ---------- PASS 2: SCAN (determinate fill, real pDone/pTotal) ----------
-  track.classList.remove('indexing');
-  track.classList.add('scanning');
-  el('progTitle').textContent='Sweeping storage…';
-  status.innerHTML='Scanning <span class="path">'+rootHandle.name+'</span> …';
-  paintProgress(true);
-  try{ await walk(rootHandle,rootHandle.name); }
-  catch(e){ status.textContent='⚠️ Scan error: '+e.message; el('progress').classList.remove('show'); return; }
-  pDone=pTotal; paintProgress(true);                    // snap cleanly to 100%
-  el('progFill').style.width='100%'; el('progPct').textContent='100%';
+  state.scanning = true;
+  updateScanBtn();
 
-  emptyFolders.sort((a,b)=>b.depth-a.depth);
-  render();
-  setTimeout(()=>el('progress').classList.remove('show'),300); // let the fill finish animating
-  status.innerHTML='✅ Scan complete on <span class="path">'+rootHandle.name+'</span> · '+
-    pFolders.toLocaleString()+' folders, '+pFiles.toLocaleString()+' files checked.';
-  el('rescanBtn').disabled=false;
+  const opts = {
+    ws: el('optWhitespace').checked,
+    wantFolders: el('optFolders').checked,
+    fast: el('optFast').checked
+  };
+  loadCustomProtect();
+
+  /* One permission step per saved folder. A saved handle usually needs one click. */
+  const ready = [], blocked = [];
+  setStatus('Checking folder access…');
+  for (const r of roots){
+    let p = r.status;
+    if (p !== 'granted') p = await requestPerm(r.handle);
+    r.status = p;
+    if (p === 'granted') ready.push(r); else blocked.push(r);
+  }
+  renderRoots();
+  if (!ready.length){
+    state.scanning = false;
+    updateScanBtn();
+    setStatus('⚠️ No folder access yet. Press "Reconnect" on a folder, then scan again.');
+    return;
+  }
+  const blockedNote = blocked.length
+    ? ' ⚠️ Skipped ' + blocked.map(r => r.name).join(', ') + ': press Reconnect on it, then scan again.'
+    : '';
+
+  const token = ++state.scanToken;
+  state.cancelling = false;
+  state.records = [];
+  state.map = new Map();
+  state.summary = { files: 0, dirs: 0, prot: 0 };
+  state.selected.clear();
+  state.deleted.clear();
+  state.blocked.clear();
+  state.failed.clear();
+  state.filter = '';
+  el('filter').value = '';
+  el('results').style.display = 'none';
+  state.rendered = { file: 0, dir: 0, prot: 0 };
+  state.scanRoots = ready.map(r => r.name);
+  recSeq = 0;
+  state.started = performance.now();
+  updateScanBtn();
+  resetProgress();
+  el('progTrack').className = 'prog-track indexing';
+  el('progTitle').textContent = opts.fast ? 'Sweeping…' : 'Indexing…';
+  el('stopBtn').disabled = false;
+
+  let cancelled = false, error = null;
+
+  try{
+    if (!opts.fast){
+      for (const r of ready){
+        checkAbort(token);
+        setStatusPath('Indexing "', r.name, '" …');
+        el('progTitle').textContent = 'Indexing…';
+        P.total += await indexPass(r.handle, '', token);
+        el('progTitle').textContent = 'Indexed ' + P.indexed.toLocaleString() + ' items';
+        paintProgress(true);
+      }
+      el('progTrack').className = 'prog-track scanning';
+    } else {
+      el('progTrack').className = 'prog-track indexing';
+      el('progTitle').textContent = 'Sweeping (fast mode)…';
+    }
+
+    for (const r of ready){
+      checkAbort(token);
+      setStatusPath('Sweeping "', r.name, '" …');
+      el('progTitle').textContent = opts.fast ? 'Sweeping (fast mode)…' : 'Sweeping…';
+      await scanDir(r.handle, '', r, 0, token, opts);
+      paintProgress(true);
+    }
+  }catch(e){
+    if (e === CANCELLED) cancelled = true;
+    else { error = e; console.error(e); }
+  }
+
+  state.scanning = false;
+  state.cancelling = false;
+  state.elapsed = performance.now() - state.started;
+  updateScanBtn();
+
+  if (error){
+    setStatus('⚠️ Scan stopped: ' + ((error && error.message) || error));
+    finishProgress();
+    return;
+  }
+
+  /* Keep the list readable: files and folders by path, inside their root. */
+  state.records.sort((a, b) => {
+    const ra = (a.rootName + '/' + a.rel).toLowerCase();
+    const rb = (b.rootName + '/' + b.rel).toLowerCase();
+    if (ra < rb) return -1;
+    if (ra > rb) return 1;
+    return 0;
+  });
+  computeSummary();
+
+  if (cancelled){
+    setStatus('⏹ Scan stopped. Showing ' + plural(state.records.length, 'item') +
+      ' found in ' + plural(state.scanRoots.length, 'folder') + '. Nothing was deleted.' + blockedNote);
+    finishProgress(undefined);
+  } else {
+    setStatus('✅ Scan complete on ' + plural(state.scanRoots.length, 'folder') + '. ' +
+      P.folders.toLocaleString() + ' folders and ' + P.files.toLocaleString() +
+      ' files checked. Tick what you are sure about, then delete.' + blockedNote);
+    finishProgress(100);
+  }
+
+  if (state.records.length || !cancelled) showResults();
 }
 
-/* ---------- rendering ---------- */
-function makeItem(rec,id){
-  const li=document.createElement('li');li.className='item';li.dataset.id=id;
-  const cb=document.createElement('input');cb.type='checkbox';cb.dataset.id=id;cb.checked=false;
-  cb.addEventListener('change',updateSelCount);
-  const ico=document.createElement('span');ico.className='ico';ico.textContent=rec.kind==='file'?'📄':'🗂️';
-  const meta=document.createElement('div');meta.className='meta';
-  const nm=document.createElement('div');nm.className='name';nm.textContent=rec.name;
-  const sb=document.createElement('div');sb.className='sub';sb.textContent=rec.path;
-  meta.appendChild(nm);meta.appendChild(sb);
-  li.appendChild(cb);li.appendChild(ico);li.appendChild(meta);
-  if(rec.protected){const tag=document.createElement('span');tag.className='tag';tag.textContent='protected';li.appendChild(tag);}
+function computeSummary(){
+  let files = 0, dirs = 0, prot = 0;
+  for (const r of state.records){
+    if (r.protected) prot++;
+    else if (r.kind === 'dir') dirs++;
+    else files++;
+  }
+  state.summary = { files, dirs, prot };
+}
+
+/* ============================================================
+   8. RENDERING
+   ============================================================ */
+function matchesFilter(rec){
+  if (!state.filter) return true;
+  const hay = (rec.name + ' ' + rec.rel + ' ' + rec.rootName).toLowerCase();
+  return hay.indexOf(state.filter) !== -1;
+}
+function visibleRecords(kind){
+  return state.records.filter(rec => {
+    if (kind === 'prot'){ if (!rec.protected) return false; }
+    else if (kind === 'file'){ if (rec.protected || rec.kind !== 'file') return false; }
+    else { if (rec.kind !== 'dir') return false; }
+    return matchesFilter(rec);
+  });
+}
+function countLabel(matches, total){
+  return state.filter ? matches.toLocaleString() + ' / ' + total.toLocaleString() : total.toLocaleString();
+}
+
+function makeTag(text, extra){
+  const t = document.createElement('span');
+  t.className = 'tag' + (extra ? ' ' + extra : '');
+  t.textContent = text;
+  return t;
+}
+
+function makeItem(rec){
+  const li = document.createElement('li');
+  li.className = 'item';
+  li.dataset.id = rec.id;
+
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = state.selected.has(rec.id);
+  cb.disabled = state.deleted.has(rec.id) || state.blocked.has(rec.id);
+  cb.setAttribute('aria-label', 'Select ' + rec.name);
+  cb.addEventListener('change', () => {
+    if (cb.checked) state.selected.add(rec.id);
+    else state.selected.delete(rec.id);
+    li.classList.toggle('sel', cb.checked);
+    updateSelCount();
+  });
+
+  const ico = document.createElement('span');
+  ico.className = 'ico';
+  ico.textContent = rec.kind === 'dir' ? '🗂️' : (rec.protected ? '🛡️' : '📄');
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const nm = document.createElement('div');
+  nm.className = 'name';
+  nm.textContent = rec.name;
+  const sub = document.createElement('div');
+  sub.className = 'sub';
+  sub.textContent = (state.scanRoots.length > 1 ? rec.rootName + ' › ' : '') + rec.rel;
+  sub.title = rec.rootName + '/' + rec.rel;
+  meta.appendChild(nm);
+  meta.appendChild(sub);
+
+  li.appendChild(cb);
+  li.appendChild(ico);
+  li.appendChild(meta);
+
+  if (rec.protected) li.appendChild(makeTag('protected'));
+  else if (rec.kind === 'dir') li.appendChild(makeTag(rec.becomesEmpty ? 'becomes empty' : 'empty', 'empty'));
+  if (state.deleted.has(rec.id)) li.classList.add('gone');
+  if (state.blocked.has(rec.id)) li.appendChild(makeTag('kept: not empty now', 'warn'));
+  if (state.failed.has(rec.id)) li.appendChild(makeTag('failed', 'warn'));
+
   return li;
 }
-function render(){
-  const lf=el('listFiles'),lo=el('listFolders'),lp=el('listProt');
-  lf.innerHTML=lo.innerHTML=lp.innerHTML='';let i=0;
-  emptyFiles.forEach(r=>{const id='f'+(i++);idMap.set(id,r);lf.appendChild(makeItem(r,id));});
-  emptyFolders.forEach(r=>{const id='d'+(i++);idMap.set(id,r);lo.appendChild(makeItem(r,id));});
-  protectedFiles.forEach(r=>{r.protected=true;const id='p'+(i++);idMap.set(id,r);lp.appendChild(makeItem(r,id));});
-  if(!emptyFiles.length)lf.innerHTML='<div class="empty-msg">None found 🎉</div>';
-  if(!emptyFolders.length)lo.innerHTML='<div class="empty-msg">None found 🎉</div>';
-  if(!protectedFiles.length)el('grpProt').classList.add('hidden');
-  else el('grpProt').classList.remove('hidden');
-  el('cFiles').textContent=emptyFiles.length;
-  el('cFolders').textContent=emptyFolders.length;
-  el('cProt').textContent=protectedFiles.length;
-  el('bFiles').textContent=emptyFiles.length;
-  el('bFolders').textContent=emptyFolders.length;
-  el('bProt').textContent=protectedFiles.length;
-  el('results').style.display='block';
-  updateSelCount();
-}
-function allCheckboxes(){return [...document.querySelectorAll('li.item input[type=checkbox]')];}
-function itemGone(cb){return cb.closest('li').classList.contains('gone');}
-function updateSelCount(){
-  const n=allCheckboxes().filter(c=>c.checked&&!itemGone(c)).length;
-  el('cSel').textContent=n;
-  el('delSel').disabled=n===0;
-  const safe=emptyFiles.length+emptyFolders.length;
-  el('wipeAll').disabled=safe===0;
+
+function fillGroup(kind, ul, more, reset){
+  if (reset){
+    ul.textContent = '';
+    state.rendered[kind] = 0;
+  }
+  const items = state.filtered[kind] || [];
+  const start = state.rendered[kind] || 0;
+  const end = Math.min(items.length, start + CHUNK);
+  const frag = document.createDocumentFragment();
+  for (let i = start; i < end; i++) frag.appendChild(makeItem(items[i]));
+  ul.appendChild(frag);
+  state.rendered[kind] = end;
+
+  if (items.length === 0){
+    const msg = document.createElement('li');
+    msg.className = 'empty-msg';
+    msg.textContent = state.filter ? 'No matches.' : 'None found 🎉';
+    ul.appendChild(msg);
+  }
+  const rest = items.length - end;
+  if (rest > 0){
+    more.classList.remove('hidden');
+    more.textContent = 'Show ' + Math.min(CHUNK, rest) + ' more (' + rest.toLocaleString() + ' left)';
+  } else {
+    more.classList.add('hidden');
+  }
 }
 
-/* ---------- deletion ---------- */
+function renderAll(){
+  for (const kind of KINDS) state.filtered[kind] = visibleRecords(kind);
+
+  setText('cFiles', state.summary.files.toLocaleString());
+  setText('cFolders', state.summary.dirs.toLocaleString());
+  setText('cProt', state.summary.prot.toLocaleString());
+  setText('bFiles', countLabel(state.filtered.file.length, state.summary.files));
+  setText('bFolders', countLabel(state.filtered.dir.length, state.summary.dirs));
+  setText('bProt', countLabel(state.filtered.prot.length, state.summary.prot));
+
+  el('grpProt').classList.toggle('hidden', state.summary.prot === 0);
+  fillGroup('file', el('listFiles'), el('moreFiles'), true);
+  fillGroup('dir', el('listFolders'), el('moreFolders'), true);
+  fillGroup('prot', el('listProt'), el('moreProt'), true);
+
+  el('exportBtn').disabled = state.records.length === 0;
+  renderScanMeta();
+  updateSelCount();
+}
+
+function renderScanMeta(){
+  if (!state.records.length && !state.scanRoots.length){ el('scanMeta').textContent = ''; return; }
+  const parts = [];
+  parts.push(plural(state.summary.files, 'empty file'));
+  parts.push(plural(state.summary.dirs, 'empty folder'));
+  if (state.summary.prot) parts.push(plural(state.summary.prot, 'protected file'));
+  const elapsed = state.elapsed ? (state.elapsed / 1000).toFixed(1) + ' s' : '';
+  el('scanMeta').textContent = state.scanRoots.join(', ') + ' · ' + parts.join(' · ') +
+    (elapsed ? ' · ' + elapsed : '') + ' · ' + plural(state.scanRoots.length, 'folder') + ' swept';
+}
+
+function showResults(){
+  renderAll();
+  el('results').style.display = 'block';
+}
+
+function updateSelCount(){
+  let selected = 0;
+  for (const id of state.selected){
+    const rec = byId(id);
+    if (isAlive(rec)) selected++;
+  }
+  setText('cSel', selected.toLocaleString());
+  el('delSel').disabled = selected === 0 || state.busy || state.scanning;
+  el('delSel').textContent = '🗑️ Delete selected' + (selected ? ' (' + selected + ')' : '');
+
+  let wipeable = 0;
+  for (const rec of state.records) if (isAlive(rec) && !rec.protected) wipeable++;
+  el('wipeAll').disabled = wipeable === 0 || state.busy || state.scanning;
+  el('wipeAll').textContent = '💥 Wipe all safe' + (wipeable ? ' (' + wipeable + ')' : '');
+}
+
+/* ============================================================
+   9. DELETION
+   ============================================================ */
+/* No recursive delete. The filesystem itself refuses to remove a folder
+   that still holds anything, so a stale list can never erase new content. */
 async function deleteRecord(rec){
   try{
-    if(rec.kind==='file')await rec.parent.removeEntry(rec.name);
-    else await rec.parent.removeEntry(rec.name,{recursive:true});
-    return true;
-  }catch(e){console.warn('Failed',rec.path,e);return false;}
-}
-async function deleteByIds(ids){
-  const recs=ids.map(id=>({id,rec:idMap.get(id)})).filter(x=>x.rec);
-  recs.sort((a,b)=>{const ak=a.rec.kind==='file'?0:1,bk=b.rec.kind==='file'?0:1;if(ak!==bk)return ak-bk;return (b.rec.depth||0)-(a.rec.depth||0);});
-  let ok=0,fail=0;
-  for(const {id,rec} of recs){
-    const done=await deleteRecord(rec);
-    const li=document.querySelector('li.item[data-id="'+id+'"]');
-    if(done){ok++;if(li){li.classList.add('gone');const cb=li.querySelector('input');if(cb)cb.checked=false;}}
-    else fail++;
+    if (rec.kind === 'file'){
+      let current;
+      try{ current = await rec.handle.getFile(); }
+      catch(e){ return e && e.name === 'NotFoundError' ? 'ok' : 'kept'; }
+      if (current.size > 0){
+        const stillWhitespace = rec.ws && current.size <= WHITESPACE_LIMIT && await isWhitespaceOnly(current);
+        if (!stillWhitespace) return 'kept';
+      }
+      await rec.parent.removeEntry(rec.name);
+      return 'ok';
+    }
+    await rec.parent.removeEntry(rec.name);   /* non-recursive on purpose */
+    return 'ok';
+  }catch(e){
+    if (e && e.name === 'NotFoundError') return 'ok';
+    if (e && (e.name === 'InvalidModificationError' || e.name === 'TypeMismatchError')) return 'kept';
+    console.warn('Delete failed:', rec.rel, e);
+    return 'fail';
   }
-  updateSelCount();
-  el('status').innerHTML='✅ Deleted '+ok+' item'+(ok!==1?'s':'')+(fail?(' · ⚠️ '+fail+' failed'):'')+'. Re-scan to refresh folder emptiness.';
 }
 
-/* ---------- modal ---------- */
-let pendingIds=null;
-function confirmDelete(title,body,ids){
-  pendingIds=ids;
-  el('mTitle').textContent=title;
-  el('mBody').textContent=body;
+function paintTag(id, text, cls){
+  const li = document.querySelector('li.item[data-id="' + id + '"]');
+  if (li) li.appendChild(makeTag(text, cls));
+}
+
+async function deleteByIds(ids){
+  if (state.busy || state.scanning || !ids.length) return;
+  const recs = ids.map(id => byId(id)).filter(rec => isAlive(rec));
+  if (!recs.length) return;
+
+  recs.sort((a, b) => {
+    if (a.kind !== b.kind) return a.kind === 'file' ? -1 : 1;
+    if (a.kind === 'dir') return (b.depth || 0) - (a.depth || 0);
+    return 0;
+  });
+
+  state.busy = true;
+  updateSelCount();
+  updateScanBtn();
+
+  let ok = 0, kept = 0, fail = 0;
+  for (let i = 0; i < recs.length; i++){
+    const rec = recs[i];
+    const res = await deleteRecord(rec);
+    if (res === 'ok'){
+      ok++;
+      state.deleted.add(rec.id);
+      state.selected.delete(rec.id);
+      const li = document.querySelector('li.item[data-id="' + rec.id + '"]');
+      if (li){
+        li.classList.add('gone');
+        const cb = li.querySelector('input');
+        if (cb){ cb.checked = false; cb.disabled = true; }
+      }
+    } else if (res === 'kept'){
+      kept++;
+      state.blocked.add(rec.id);
+      state.selected.delete(rec.id);
+      paintTag(rec.id, 'kept: not empty now', 'warn');
+    } else {
+      fail++;
+      state.failed.add(rec.id);
+      paintTag(rec.id, 'failed', 'warn');
+    }
+    if (i % 8 === 0 || i === recs.length - 1){
+      el('status').textContent = '🗑️ Deleting ' + (i + 1) + ' of ' + recs.length + '…';
+    }
+  }
+
+  state.busy = false;
+  renderAll();
+  updateScanBtn();
+
+  let msg = '✅ Deleted ' + plural(ok, 'item') + '.';
+  if (kept) msg += ' ' + plural(kept, 'item') + ' kept: ' + (kept === 1 ? 'it was' : 'they were') + ' not empty at delete time.';
+  if (fail) msg += ' ⚠️ ' + plural(fail, 'item') + ' failed.';
+  msg += ' Re-scan to see the new state.';
+  setStatus(msg);
+}
+
+/* ============================================================
+   10. MODAL
+   ============================================================ */
+let pendingIds = null;
+function confirmDelete(title, body, ids){
+  pendingIds = ids;
+  setText('mTitle', title);
+  setText('mBody', body);
   el('overlay').classList.add('show');
 }
-el('mCancel').onclick=()=>{el('overlay').classList.remove('show');pendingIds=null;};
-el('mConfirm').onclick=async()=>{el('overlay').classList.remove('show');const ids=pendingIds;pendingIds=null;if(ids)await deleteByIds(ids);};
+function closeModal(){
+  el('overlay').classList.remove('show');
+  pendingIds = null;
+}
 
-/* ---------- wiring ---------- */
-el('pickBtn').onclick=async()=>{
-  try{rootHandle=await window.showDirectoryPicker({mode:'readwrite'});}catch(e){return;}
-  await startScan();
-};
-el('rescanBtn').onclick=()=>{if(rootHandle)startScan();};
-el('selAll').onclick=()=>{
-  allCheckboxes().forEach(cb=>{const rec=idMap.get(cb.dataset.id);if(rec&&!rec.protected&&!itemGone(cb))cb.checked=true;});updateSelCount();
-};
-el('selNone').onclick=()=>{allCheckboxes().forEach(cb=>cb.checked=false);updateSelCount();};
-el('delSel').onclick=()=>{
-  const ids=allCheckboxes().filter(c=>c.checked&&!itemGone(c)).map(c=>c.dataset.id);
-  if(!ids.length)return;
-  confirmDelete('Delete '+ids.length+' selected item'+(ids.length!==1?'s':'')+'?','This permanently deletes them from your device. There is no recycle bin.',ids);
-};
-el('wipeAll').onclick=()=>{
-  const ids=[...idMap.keys()].filter(id=>{const r=idMap.get(id);return r&&!r.protected;})
-    .filter(id=>{const li=document.querySelector('li.item[data-id="'+id+'"]');return li&&!li.classList.contains('gone');});
-  if(!ids.length)return;
-  confirmDelete('Wipe all '+ids.length+' safe item'+(ids.length!==1?'s':'')+'?','Permanently deletes every empty file and empty folder listed above. Protected placeholders are NOT touched.',ids);
-};
+/* ============================================================
+   11. EXPORT
+   ============================================================ */
+function csvCell(value){
+  const s = String(value == null ? '' : value);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCsv(){
+  if (!state.records.length) return;
+  const rows = [['type', 'name', 'path', 'root', 'protected', 'deleted']];
+  for (const rec of state.records){
+    rows.push([
+      rec.kind === 'dir' ? 'folder' : 'file',
+      rec.name,
+      rec.rel,
+      rec.rootName,
+      rec.protected ? 'yes' : 'no',
+      state.deleted.has(rec.id) ? 'yes' : 'no'
+    ]);
+  }
+  const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'hollowhound-results.csv';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  setStatus('📤 Saved hollowhound-results.csv (' + state.records.length + ' rows).');
+}
+
+/* ============================================================
+   12. WIRING
+   ============================================================ */
+function loadCustomProtect(){
+  const input = el('optProtect');
+  customProtect = parseProtect(input.value);
+  try{ localStorage.setItem(PROTECT_KEY, input.value); }catch(e){}
+}
+
+el('addBtn').addEventListener('click', addFolder);
+el('scanBtn').addEventListener('click', startScan);
+el('stopBtn').addEventListener('click', () => {
+  if (!state.scanning) return;
+  state.cancelling = true;
+  el('stopBtn').disabled = true;
+  setStatus('Stopping… the list keeps what was found so far.');
+});
+
+/* Selection updates the boxes in place, so the list does not jump to the top. */
+function syncCheckboxes(){
+  for (const cb of document.querySelectorAll('li.item input[type=checkbox]')){
+    const li = cb.closest('li');
+    const rec = li ? byId(li.dataset.id) : null;
+    if (!rec) continue;
+    const on = state.selected.has(rec.id) && isAlive(rec);
+    cb.checked = on;
+    li.classList.toggle('sel', on);
+  }
+}
+el('selAll').addEventListener('click', () => {
+  for (const rec of state.records){
+    if (rec.protected || !isAlive(rec) || !matchesFilter(rec)) continue;
+    state.selected.add(rec.id);
+  }
+  syncCheckboxes();
+  updateSelCount();
+});
+el('selNone').addEventListener('click', () => {
+  state.selected.clear();
+  syncCheckboxes();
+  updateSelCount();
+});
+el('delSel').addEventListener('click', () => {
+  const ids = [...state.selected].filter(id => isAlive(byId(id)));
+  if (!ids.length) return;
+  const dirs = ids.filter(id => byId(id).kind === 'dir').length;
+  const files = ids.length - dirs;
+  const hidden = ids.filter(id => { const rec = byId(id); return rec && state.filter && !matchesFilter(rec); }).length;
+  confirmDelete(
+    'Delete ' + plural(ids.length, 'selected item') + '?',
+    plural(files, 'file') + ' and ' + plural(dirs, 'folder') +
+    '. A folder is removed only if it is empty at that moment. ' +
+    (hidden ? plural(hidden, 'selected item') + (hidden === 1 ? ' is' : ' are') +
+      ' hidden by the current filter. ' : '') +
+    'Permanent: there is no recycle bin.',
+    ids
+  );
+});
+el('wipeAll').addEventListener('click', () => {
+  const ids = [];
+  for (const rec of state.records) if (isAlive(rec) && !rec.protected) ids.push(rec.id);
+  if (!ids.length) return;
+  const dirs = ids.filter(id => byId(id).kind === 'dir').length;
+  const unticked = ids.filter(id => !state.selected.has(id)).length;
+  confirmDelete(
+    'Wipe all ' + plural(ids.length, 'safe item') + '?',
+    plural(ids.length - dirs, 'empty file') + ' and ' + plural(dirs, 'empty folder') + '. ' +
+    (unticked ? 'Ticks are ignored: ' + plural(unticked, 'unticked item') +
+      (unticked === 1 ? ' is' : ' are') + ' included too. ' : '') +
+    'A folder keeps anything left inside it. Protected placeholders are NOT touched. ' +
+    'Permanent: there is no recycle bin.',
+    ids
+  );
+});
+el('wipeAll').title = 'Deletes every safe item in the list, ticked or not';
+
+el('mCancel').addEventListener('click', closeModal);
+el('mConfirm').addEventListener('click', async () => {
+  const ids = pendingIds;
+  closeModal();
+  if (ids) await deleteByIds(ids);
+});
+el('overlay').addEventListener('click', e => { if (e.target === el('overlay')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && el('overlay').classList.contains('show')) closeModal(); });
+
+el('exportBtn').addEventListener('click', exportCsv);
+el('moreFiles').addEventListener('click', () => fillGroup('file', el('listFiles'), el('moreFiles'), false));
+el('moreFolders').addEventListener('click', () => fillGroup('dir', el('listFolders'), el('moreFolders'), false));
+el('moreProt').addEventListener('click', () => fillGroup('prot', el('listProt'), el('moreProt'), false));
+
+let filterTimer = null;
+el('filter').addEventListener('input', e => {
+  const value = e.target.value || '';
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => {
+    state.filter = value.trim().toLowerCase();
+    for (const kind of KINDS){ state.rendered[kind] = 0; }
+    renderAll();
+  }, 140);
+});
+el('optProtect').addEventListener('change', () => {
+  loadCustomProtect();
+  setStatus('Extra protect list saved. These names are protected on the next scan.');
+});
+el('optProtect').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+
+window.addEventListener('beforeunload', e => {
+  if (!state.busy && !state.scanning) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+
+/* ============================================================
+   13. INIT
+   ============================================================ */
+(function init(){
+  try{
+    const saved = localStorage.getItem(PROTECT_KEY);
+    if (saved) el('optProtect').value = saved;
+  }catch(e){}
+  loadCustomProtect();
+
+  if (typeof window.showDirectoryPicker !== 'function'){
+    el('compat').textContent = '⚠️ This browser cannot open folders. Use Chrome 132+ on Android, ' +
+      'our desktop Chrome/Edge, or a Chromium app that includes the File System Access API. ' +
+      'Firefox and Safari do not offer it. The page must be https (or localhost).';
+    el('addBtn').disabled = true;
+    setStatus('This browser is missing the folder access API. Nothing can be scanned here.');
+    return;
+  }
+  el('compat').textContent = 'Works in Chrome 132+ on Android and desktop Chrome/Edge 86+. ' +
+    'The page needs https or localhost. Each folder needs one permission click; saved folders ask again after a browser restart.';
+
+  loadRoots().then(() => {
+    renderRoots();
+    if (state.roots.length) setStatus('Loaded ' + plural(state.roots.length, 'saved folder') + '. Press Scan to sweep them.');
+    else setStatus('No folders yet. Press "Add folder" to start.');
+  }).catch(e => {
+    console.warn(e);
+    setStatus('No folders yet. Press "Add folder" to start.');
+  });
+})();
 </script>
 </body>
 </html>
