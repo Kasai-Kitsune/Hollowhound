@@ -70,3 +70,9 @@ The persistent "allow on every visit" permission helps on desktop Chrome 122+. O
 - Empty files that are feature flags, markers, or config for an app or build system.
 - Empty folders a program expects to exist even when unused. Some apps break when a required-but-empty folder disappears, because they check for the folder itself.
 - Anything you did not create and do not recognise. Empty is not the same as pointless.
+
+## Credits
+
+Built and maintained by [Kasai-Kitsune](https://github.com/Kasai-Kitsune).
+
+The scanner rewrite, the safety review and the test pass were done with **Buffy**, the AI coding agent in Freebuff, working with Kasai-Kitsune. The commit history credits that help in the commit trailers.
