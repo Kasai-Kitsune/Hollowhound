@@ -29,6 +29,12 @@ So:
 - On Android, the system document picker adds its own boundary. Some folders (for example a protected `Download` tree in a wrapped app) cannot be reached at all.
 - The page must be on `https` or `localhost`. GitHub Pages provides `https`.
 
+## Android app (APK)
+
+An APK file is included so you can install the tool as an app. The app can be granted full file access, so it can scan and sweep internal storage in one go instead of you adding each folder by hand.
+
+The APK version uses different logos than the GitHub version. That is intentional and not a problem.
+
 ## What it does
 
 - **Multi-folder sweep** — scan several saved folders in one run, with one combined result list.
